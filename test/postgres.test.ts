@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Order, Product, authenticate, seed } from "../examples/models.js";
-import { createShop } from "../examples/shop/shop.js";
 import { createDataLayer, devEmbedder, type DataLayer, type Embedder } from "../src/index.js";
-import { POSTGRES, http, openDatabase } from "./support.js";
+import { POSTGRES, openDatabase } from "./support.js";
 
 const omar = { user: { id: "omar", role: "support" } };
 const omarAgent = { ...omar, agent: { id: "bot", scopes: ["*"] } };
@@ -43,12 +42,12 @@ describe.skipIf(!POSTGRES)("concurrent use of a real Postgres server", () => {
     expect(top!.score).toBeCloseTo(1, 5);
   });
 
-  it("runs an approved action once when approved many times at once", async () => {
-    const app = createShop(data);
-    const { body } = await http(app, "demo-omar-agent", "/api/orders/refund", { orderId: "o1", reason: "broken" });
-    const results = await times(8, () => http(app, "demo-omar", `/approvals/${body.approvalId}/approve`, {}));
-    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
-    expect((await data.audit.list(omar.user)).filter((e) => e.outcome === "ok")).toHaveLength(1);
+  it("lets only one of many simultaneous grants through", async () => {
+    await data.approvals.consumeOrRequest(omarAgent, "refund-order", { orderId: "o1" }, "mcp");
+    const [request] = await data.approvals.list(omar);
+    const results = await times(8, () => data.approvals.grant(omar, request!.id).then(() => true, () => false));
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect((await data.audit.list(omar.user)).filter((e) => e.outcome === "granted")).toHaveLength(1);
   });
 
   it("raises one request, and uses a grant once, when an agent retries in parallel", async () => {

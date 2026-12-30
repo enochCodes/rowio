@@ -3,11 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Safe data access for AI agents on Postgres (prototype)",
+  "description": "Data access for AI agents, with safe defaults (Postgres, pgvector)",
   "exports": {
-    ".": "./dist/index.js",
-    "./hono": "./dist/hono/index.js",
-    "./agent-native": "./dist/agent-native.js"
+    ".": "./dist/index.js"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -18,46 +16,21 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
-    "check:package": "npm run build && node -e \"Promise.all(['rowio','rowio/hono','rowio/agent-native'].map(m=>import(m))).then(()=>console.log('All entry points load'))\"",
+    "check:package": "npm run build && node -e \"import('./dist/index.js').then(()=>console.log('Package entry loads'))\"",
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@agent-native/actions": "^0.1.21",
     "@electric-sql/pglite": "^0.6.4",
     "@electric-sql/pglite-pgvector": "^0.2.0",
-    "@hono/node-server": "^2.1.13",
     "@huggingface/transformers": "^4.3.2",
-    "@modelcontextprotocol/client": "^2.6.0",
-    "@modelcontextprotocol/server": "^2.6.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
-    "hono": "^5.0.5",
     "pg": "^8.23.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2",
-    "zod": "^4.6.7"
+    "vitest": "^5.1.2"
   },
-  "peerDependencies": {
-    "hono": "^5.0.5",
-    "@modelcontextprotocol/server": "^2.6.0",
-    "zod": "^4.6.7",
-    "@agent-native/actions": "^0.1.21"
-  },
-  "peerDependenciesMeta": {
-    "hono": {
-      "optional": true
-    },
-    "@modelcontextprotocol/server": {
-      "optional": true
-    },
-    "zod": {
-      "optional": true
-    },
-    "@agent-native/actions": {
-      "optional": true
-    }
-  },
+  "peerDependencies": {},
   "license": "MIT",
   "files": [
     "dist"
