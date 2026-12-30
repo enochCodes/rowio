@@ -1,0 +1,12 @@
+[package]
+name = "rowio-core"
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+description = "Rowio engine: compiles row policies into parameterised Postgres SQL"
+publish = false
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
