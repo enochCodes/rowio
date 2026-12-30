@@ -8,3 +8,4 @@ dist
 # Local only: interview notes and editor settings
 research
 .claude
+target/
